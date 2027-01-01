@@ -236,3 +236,8 @@ uv run pytest -v
 ```
 
 > **Note on encrypted PDFs:** Standard unencrypted PDFs work out of the box. If you need to ingest AES-encrypted PDFs with `pypdf`, install `cryptography` (`uv add cryptography`).
+
+## 👤 Author
+**[pardhu01010](https://github.com/pardhu01010)**
+
+Made with ❤️
