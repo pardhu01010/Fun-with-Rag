@@ -1,18 +1,30 @@
 [project]
 name = "fun-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "Intelligent RAG chatbot for custom PDF and TXT documents using LlamaIndex, BGE embeddings, FAISS, Groq, FastAPI, and Streamlit."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 dependencies = [
+    "faiss-cpu>=1.9.0",
     "fastapi>=0.135.1",
     "groq>=1.1.1",
-    "inngest>=0.5.18",
     "llama-index-core>=0.14.18",
     "llama-index-readers-file>=0.6.0",
+    "numpy>=1.26.0",
     "python-dotenv>=1.2.2",
-    "qdrant-client>=1.17.1",
+    "python-multipart>=0.0.20",
+    "requests>=2.32.0",
     "sentence-transformers>=5.3.0",
     "streamlit>=1.55.0",
     "uvicorn>=0.42.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -27,10 +27,20 @@ dist/
 .cache/
 cache/
 model_cache/
+huggingface/
 
-# User-provided PDFs and local vector database data
+# User-uploaded documents, FAISS vector index, and SQLite chat history
 uploads/
-qdrant_storage/
+faiss_index/
+*.faiss
+*.faiss.tmp
+*.json.tmp
+chat_history.db
+chat_history.db-journal
+chat_history.db-wal
+chat_history.db-shm
+*.sqlite
+*.sqlite3
 
 # Logs and OS/editor artifacts
 *.log
@@ -38,3 +48,4 @@ qdrant_storage/
 Thumbs.db
 .vscode/
 .idea/
+tests

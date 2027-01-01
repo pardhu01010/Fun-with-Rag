@@ -1,0 +1,167 @@
+NORTHSTAR APPAREL — SAMPLE PRODUCT CATALOGUE
+Document ID: NS-CAT-2027-01 | Version: 1.0
+All products, prices and company details are fictional and created for RAG testing.
+
+STORE INFORMATION
+Currency: Indian Rupees (INR).
+Shipping: Free standard shipping above ₹1,499; otherwise ₹79.
+Dispatch: In-stock orders are dispatched within 2 business days.
+Returns: Unused items with tags may be returned within 7 days of delivery. Clearance items are not returnable.
+Support hours: Monday to Saturday, 9:30 AM to 6:00 PM IST.
+Support email: support@northstar.example
+
+PRODUCT CATALOGUE
+
+Product ID: KUR-101
+Product name: Azure Bloom Cotton Kurti
+Price: ₹899
+Colour: Blue
+Fabric: Cotton
+Sleeve type: Full sleeves
+Neckline: V-neck
+Pattern: Floral block print
+Available sizes: S–XXL
+Care instructions: Machine wash cold
+
+Product ID: KUR-102
+Product name: Ruby Everyday Kurti
+Price: ₹749
+Colour: Red
+Fabric: Rayon
+Sleeve type: Three-quarter sleeves
+Neckline: Round neck
+Pattern: Solid
+Available sizes: XS–XL
+Care instructions: Hand wash separately
+
+Product ID: KUR-103
+Product name: Meadow Green Anarkali Kurti
+Price: ₹1,299
+Colour: Green
+Fabric: Cotton blend
+Sleeve type: Full sleeves
+Neckline: Round neck
+Pattern: Small floral print
+Available sizes: S–XXL
+Care instructions: Gentle machine wash
+
+Product ID: SHI-201
+Product name: Coastal Blue Casual Shirt
+Price: ₹1,099
+Colour: Light blue
+Fabric: Linen blend
+Sleeve type: Full sleeves
+Neckline: Spread collar
+Pattern: Solid
+Available sizes: S–XXL
+Care instructions: Cool iron
+
+Product ID: SHI-202
+Product name: Graphite Checked Shirt
+Price: ₹999
+Colour: Black and grey
+Fabric: Cotton
+Sleeve type: Full sleeves
+Neckline: Button-down collar
+Pattern: Checks
+Available sizes: M–XXL
+Care instructions: Machine wash
+
+Product ID: TSH-301
+Product name: Classic White Crew T-shirt
+Price: ₹499
+Colour: White
+Fabric: Cotton
+Sleeve type: Short sleeves
+Neckline: Crew neck
+Pattern: Solid
+Available sizes: XS–XXL
+Care instructions: Machine wash
+
+Product ID: TSH-302
+Product name: Midnight Graphic T-shirt
+Price: ₹599
+Colour: Black
+Fabric: Cotton
+Sleeve type: Short sleeves
+Neckline: Crew neck
+Pattern: Graphic print
+Available sizes: S–XXL
+Care instructions: Wash inside out
+
+Product ID: JKT-401
+Product name: Rust Trail Denim Jacket
+Price: ₹1,899
+Colour: Rust brown
+Fabric: Denim
+Sleeve type: Full sleeves
+Neckline: Turn-down collar
+Pattern: Solid
+Available sizes: M–XXL
+Care instructions: Do not bleach
+
+Product ID: JKT-402
+Product name: Olive Utility Jacket
+Price: ₹2,199
+Colour: Olive green
+Fabric: Cotton twill
+Sleeve type: Full sleeves
+Neckline: Stand collar
+Pattern: Solid
+Available sizes: S–XXL
+Care instructions: Dry clean recommended
+
+Product ID: TRS-501
+Product name: Indigo Straight Jeans
+Price: ₹1,499
+Colour: Indigo blue
+Fabric: Denim
+Sleeve type: N/A
+Neckline: N/A
+Pattern: Solid
+Available sizes: Waist 28–38
+Care instructions: Wash with similar colours
+
+Product ID: TRS-502
+Product name: Charcoal Jogger Pants
+Price: ₹899
+Colour: Charcoal
+Fabric: Cotton fleece
+Sleeve type: N/A
+Neckline: N/A
+Pattern: Solid
+Available sizes: S–XXL
+Care instructions: Machine wash
+
+Product ID: DRS-601
+Product name: Sunset Floral Midi Dress
+Price: ₹1,599
+Colour: Orange and pink
+Fabric: Viscose
+Sleeve type: Short sleeves
+Neckline: Square neck
+Pattern: Floral print
+Available sizes: XS–XL
+Care instructions: Gentle hand wash
+
+STOCK AND DELIVERY NOTES
+KUR-101 Azure Bloom Cotton Kurti: In stock.
+KUR-102 Ruby Everyday Kurti: In stock.
+KUR-103 Meadow Green Anarkali Kurti: Low stock; only sizes S and M remain.
+SHI-201 Coastal Blue Casual Shirt: In stock.
+SHI-202 Graphite Checked Shirt: Out of stock until 15 January 2027.
+TSH-301 Classic White Crew T-shirt: In stock.
+TSH-302 Midnight Graphic T-shirt: In stock.
+JKT-401 Rust Trail Denim Jacket: In stock.
+JKT-402 Olive Utility Jacket: Pre-order; expected dispatch from 20 January 2027.
+TRS-501 Indigo Straight Jeans: In stock.
+TRS-502 Charcoal Jogger Pants: In stock.
+DRS-601 Sunset Floral Midi Dress: In stock.
+
+IMPORTANT CATALOGUE CLARIFICATIONS
+1. Azure Bloom Cotton Kurti (KUR-101) is the only product listed with blue colour, cotton fabric, full sleeves and a V-neck.
+2. Coastal Blue Casual Shirt (SHI-201) is light blue and has full sleeves, but its fabric is linen blend, not cotton.
+3. Indigo Straight Jeans (TRS-501) are indigo blue denim jeans, not a kurti or shirt.
+4. No product is described as waterproof.
+5. No product warranty period is specified.
+6. Prices do not include any applicable shipping fee.

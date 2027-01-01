@@ -1,0 +1,36 @@
+RAG TEST QUESTIONS — NORTHSTAR APPAREL
+
+DIRECT RETRIEVAL
+1. Do you have a blue full-sleeve kurti?
+   Expected: Yes. Azure Bloom Cotton Kurti (KUR-101), ₹899; blue cotton, full sleeves, V-neck.
+2. What is the price of the Midnight Graphic T-shirt?
+   Expected: ₹599.
+3. Which product is made from a linen blend?
+   Expected: Coastal Blue Casual Shirt (SHI-201), ₹1,099.
+4. What sizes remain for the Meadow Green Anarkali Kurti?
+   Expected: Only S and M remain; low stock.
+
+SEMANTIC SEARCH
+5. List products under ₹1,000. Include stock status.
+   Expected: KUR-101, KUR-102, SHI-202 (out of stock), TSH-301, TSH-302, TRS-502.
+6. Which products have full sleeves?
+   Expected: KUR-101, KUR-103, SHI-201, SHI-202, JKT-401, JKT-402.
+7. Is there a blue cotton shirt?
+   Expected: No exact match. SHI-201 is light blue but linen blend; KUR-101 is blue cotton but is a kurti.
+
+CONVERSATION MEMORY — ASK IN THE SAME CHAT SESSION
+8. What is the price of the Azure Bloom Cotton Kurti?
+9. Does it have full sleeves?
+   Expected: Yes.
+10. What is its product ID?
+    Expected: KUR-101.
+
+GROUNDING / REFUSAL
+11. Is any product waterproof?
+    Expected: The catalogue does not specify a waterproof product.
+12. What is the warranty period for the Olive Utility Jacket?
+    Expected: The catalogue does not specify a warranty period.
+13. Is the Graphite Checked Shirt in stock?
+    Expected: No. It is out of stock until 15 January 2027.
+
+Tip: Ask questions 8–10 in the SAME conversation. Questions 11–12 test whether the chatbot avoids inventing unsupported facts.

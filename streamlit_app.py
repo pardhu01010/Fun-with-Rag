@@ -1,148 +1,271 @@
-import asyncio
-from pathlib import Path
-import time
+from __future__ import annotations
 
-import streamlit as st
-import inngest
-from dotenv import load_dotenv
 import os
+import uuid
+from typing import Any
+
 import requests
+import streamlit as st
+from dotenv import load_dotenv
 
 load_dotenv()
 
-st.set_page_config(page_title="RAG Ingest PDF", page_icon="📄", layout="centered")
+API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+st.set_page_config(
+    page_title="FUN-RAG Document Chatbot",
+    page_icon="💬",
+    layout="wide",
+)
 
 
-@st.cache_resource
-def get_inngest_client() -> inngest.Inngest:
-    return inngest.Inngest(app_id="rag_app", is_production=False)
-
-
-def save_uploaded_pdf(file) -> Path:
-    uploads_dir = Path("uploads")
-    uploads_dir.mkdir(parents=True, exist_ok=True)
-    file_path = uploads_dir / file.name
-    file_bytes = file.getbuffer()
-    file_path.write_bytes(file_bytes)
-    return file_path
-
-
-async def send_rag_ingest_event(pdf_path: Path) -> None:
-    client = get_inngest_client()
-    await client.send(
-        inngest.Event(
-            name="rag/ingest_pdf",
-            data={
-                "pdf_path": str(pdf_path.resolve()),
-                "source_id": pdf_path.name,
-            },
-        )
-    )
-
-
-st.title("Upload a PDF to Ingest")
-uploaded = st.file_uploader("Choose a PDF", type=["pdf"], accept_multiple_files=False)
-
-if uploaded is not None:
-    with st.spinner("Uploading and triggering ingestion..."):
-        path = save_uploaded_pdf(uploaded)
-        asyncio.run(send_rag_ingest_event(path))
-        time.sleep(0.3)
-    st.success(f"Triggered ingestion for: {path.name}")
-    st.caption("You can upload another PDF if you like.")
-
-st.divider()
-st.title("Ask a question about your PDFs")
-
-
-async def send_rag_query_event(question: str, top_k: int) -> str:
-    client = get_inngest_client()
-    result = await client.send(
-        inngest.Event(
-            name="rag/query_pdf_ai",
-            data={
-                "question": question,
-                "top_k": top_k,
-            },
-        )
-    )
-
-    # ✅ FIX: handle both response formats safely
-    if isinstance(result, list):
-        first = result[0]
-
-        if isinstance(first, dict) and "ids" in first:
-            return first["ids"][0]
-
-        elif isinstance(first, str):
-            return first
-
-    raise ValueError(f"Unexpected Inngest response format: {result}")
-
-
-def _inngest_api_base() -> str:
-    return os.getenv("INNGEST_API_BASE", "http://127.0.0.1:8288/v1")
-
-
-def fetch_runs(event_id: str) -> list[dict]:
-    url = f"{_inngest_api_base()}/events/{event_id}/runs"
-    resp = requests.get(url)
+def api_get(path: str, timeout: float = 15.0) -> Any:
+    resp = requests.get(f"{API_BASE_URL}{path}", timeout=timeout)
     resp.raise_for_status()
-    data = resp.json()
-    return data.get("data", [])
+    return resp.json()
 
 
-def wait_for_run_output(event_id: str, timeout_s: float = 120.0, poll_interval_s: float = 0.5) -> dict:
-    start = time.time()
-    last_status = None
-    while True:
-        runs = fetch_runs(event_id)
-        if runs:
-            run = runs[0]
-            status = run.get("status")
-            last_status = status or last_status
-
-            if status in ("Completed", "Succeeded", "Success", "Finished"):
-                return run.get("output") or {}
-
-            if status in ("Failed", "Cancelled"):
-                raise RuntimeError(f"Function run {status}")
-
-        if time.time() - start > timeout_s:
-            raise TimeoutError(f"Timed out waiting for run output (last status: {last_status})")
-
-        time.sleep(poll_interval_s)
+def api_post(path: str, json_data: dict | None = None, files=None, params=None, timeout: float = 180.0) -> Any:
+    resp = requests.post(
+        f"{API_BASE_URL}{path}",
+        json=json_data,
+        files=files,
+        params=params,
+        timeout=timeout,
+    )
+    if not resp.ok:
+        try:
+            detail = resp.json().get("detail", resp.text)
+        except Exception:
+            detail = resp.text
+        raise RuntimeError(detail)
+    return resp.json()
 
 
-with st.form("rag_query_form"):
-    question = st.text_input("Your question")
-    top_k = st.number_input("How many chunks to retrieve", min_value=1, max_value=20, value=5, step=1)
-    submitted = st.form_submit_button("Ask")
+def api_delete(path: str, timeout: float = 30.0) -> Any:
+    resp = requests.delete(f"{API_BASE_URL}{path}", timeout=timeout)
+    if not resp.ok:
+        try:
+            detail = resp.json().get("detail", resp.text)
+        except Exception:
+            detail = resp.text
+        raise RuntimeError(detail)
+    return resp.json()
 
-    if submitted:
-        if not question.strip():
-            st.warning("Please enter a question")
-            st.stop()
 
-        with st.spinner("Sending event and generating answer..."):
-            event_id = asyncio.run(send_rag_query_event(question.strip(), int(top_k)))
+def load_session_messages(session_id: str) -> list[dict]:
+    try:
+        data = api_get(f"/history/{session_id}")
+        return data.get("messages", [])
+    except Exception:
+        return []
 
-            # ✅ Debug visibility
-            st.caption(f"Event ID: {event_id}")
 
+def init_state() -> None:
+    if "session_id" not in st.session_state:
+        st.session_state.session_id = str(uuid.uuid4())
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+    if "selected_sources" not in st.session_state:
+        st.session_state.selected_sources = []
+
+
+init_state()
+
+# ---------- Sidebar ----------
+with st.sidebar:
+    st.header("FUN-RAG Controls")
+
+    api_ok = False
+    try:
+        health = api_get("/health", timeout=5.0)
+        api_ok = True
+        st.success(
+            f"API Connected | {health['vector_store'].upper()} "
+            f"({health['document_count']} docs, {health['chunk_count']} chunks)"
+        )
+        if not health.get("groq_configured"):
+            st.warning("`GROQ_API_KEY` is missing on the server.")
+    except Exception as exc:
+        st.error(f"API unreachable at `{API_BASE_URL}`\n\nStart it with:\n`uvicorn main:app --reload`")
+        st.caption(str(exc))
+
+    st.divider()
+    st.subheader("Upload Documents")
+    uploaded_files = st.file_uploader(
+        "Choose PDF or TXT files",
+        type=["pdf", "txt"],
+        accept_multiple_files=True,
+    )
+    if st.button("Upload & Index", disabled=not (api_ok and uploaded_files), use_container_width=True):
+        for uploaded in uploaded_files:
+            with st.spinner(f"Indexing {uploaded.name}..."):
+                try:
+                    mime = uploaded.type or (
+                        "application/pdf" if uploaded.name.lower().endswith(".pdf") else "text/plain"
+                    )
+                    res = api_post(
+                        "/upload",
+                        files={"file": (uploaded.name, uploaded.getvalue(), mime)},
+                        params={"replace": True},
+                    )
+                    st.success(res["message"])
+                except Exception as exc:
+                    st.error(f"{uploaded.name}: {exc}")
+        st.rerun()
+
+    st.divider()
+    st.subheader("Indexed Documents")
+    documents: list[dict] = []
+    if api_ok:
+        try:
+            documents = api_get("/documents")
+        except Exception as exc:
+            st.warning(f"Could not fetch documents: {exc}")
+
+    selected_docs: list[str] = []
+    if not documents:
+        st.caption("No documents indexed yet.")
+    else:
+        for doc in documents:
+            sid = doc["source_id"]
+            col_check, col_del = st.columns([4, 1])
+            with col_check:
+                checked = st.checkbox(
+                    f"{sid} ({doc['chunk_count']} chunks)",
+                    value=False,
+                    key=f"filter_{sid}",
+                )
+                if checked:
+                    selected_docs.append(sid)
+            with col_del:
+                if st.button("🗑️", key=f"del_{sid}", help=f"Delete {sid}"):
+                    try:
+                        api_delete(f"/documents/{sid}")
+                        st.toast(f"Deleted {sid}")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(str(exc))
+
+    st.caption(
+        "Tip: Leave all checkboxes unchecked to search across all indexed documents."
+    )
+
+    st.divider()
+    st.subheader("Retrieval Settings")
+    top_k = st.slider("Top-K chunks to retrieve", min_value=1, max_value=20, value=5)
+
+    st.divider()
+    st.subheader("Chat History")
+    if st.button("➕ New Chat", use_container_width=True):
+        st.session_state.session_id = str(uuid.uuid4())
+        st.session_state.messages = []
+        st.rerun()
+
+    if api_ok:
+        try:
+            sessions = api_get("/sessions")
+        except Exception:
+            sessions = []
+
+        for sess in sessions[:15]:
+            sid = sess["session_id"]
+            label = f"{'▸ ' if sid == st.session_state.session_id else ''}{sess['title']}"
+            col_open, col_rm = st.columns([4, 1])
+            with col_open:
+                if st.button(label, key=f"sess_{sid}", use_container_width=True):
+                    st.session_state.session_id = sid
+                    st.session_state.messages = load_session_messages(sid)
+                    st.rerun()
+            with col_rm:
+                if st.button("×", key=f"rm_sess_{sid}", help="Delete conversation"):
+                    try:
+                        api_delete(f"/history/{sid}")
+                        if sid == st.session_state.session_id:
+                            st.session_state.session_id = str(uuid.uuid4())
+                            st.session_state.messages = []
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(str(exc))
+
+# ---------- Main Chat Pane ----------
+st.title("💬 Document RAG Chatbot")
+st.caption(
+    "Upload PDF or TXT documents in the sidebar and ask follow-up questions with persistent memory."
+)
+
+if selected_docs:
+    st.info(f"Filtering answers to: {', '.join(selected_docs)}")
+
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+        if msg.get("standalone_query") and msg["standalone_query"] != msg.get("raw_question"):
+            st.caption(f"🔎 Searched as: *{msg['standalone_query']}*")
+        contexts = msg.get("contexts") or []
+        sources = msg.get("sources") or []
+        if contexts:
+            with st.expander(f"Sources ({len(contexts)} chunks from {', '.join(sources)})"):
+                for i, ctx in enumerate(contexts, start=1):
+                    page_str = f", page {ctx['page']}" if ctx.get("page") is not None else ""
+                    st.markdown(
+                        f"**{i}. {ctx['source']}{page_str}** — similarity `{ctx['score']:.2f}`"
+                    )
+                    st.write(ctx["text"])
+        elif sources:
+            st.caption("Sources: " + ", ".join(sources))
+
+prompt = st.chat_input("Ask a question about your uploaded documents...")
+if prompt:
+    if not api_ok:
+        st.error("FastAPI backend is not running. Start it with `uvicorn main:app --reload`.")
+        st.stop()
+
+    user_entry = {"role": "user", "content": prompt}
+    st.session_state.messages.append(user_entry)
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Searching documents and generating answer..."):
             try:
-                output = wait_for_run_output(event_id)
-            except Exception as e:
-                st.error(f"Error: {str(e)}")
+                payload = {
+                    "question": prompt,
+                    "session_id": st.session_state.session_id,
+                    "top_k": top_k,
+                    "source_ids": selected_docs or None,
+                }
+                result = api_post("/chat", json_data=payload)
+            except Exception as exc:
+                st.error(f"Error: {exc}")
+                st.session_state.messages.pop()
                 st.stop()
 
-            answer = output.get("answer", "")
-            sources = output.get("sources", [])
+        answer = result.get("answer", "")
+        sources = result.get("sources", [])
+        contexts = result.get("contexts", [])
+        standalone_query = result.get("standalone_query", prompt)
+        st.session_state.session_id = result.get("session_id", st.session_state.session_id)
 
-        st.subheader("Answer")
-        st.write(answer or "(No answer)")
+        st.markdown(answer)
+        if standalone_query and standalone_query != prompt:
+            st.caption(f"🔎 Searched as: *{standalone_query}*")
+        if contexts:
+            with st.expander(f"Sources ({len(contexts)} chunks from {', '.join(sources)})"):
+                for i, ctx in enumerate(contexts, start=1):
+                    page_str = f", page {ctx['page']}" if ctx.get("page") is not None else ""
+                    st.markdown(
+                        f"**{i}. {ctx['source']}{page_str}** — similarity `{ctx['score']:.2f}`"
+                    )
+                    st.write(ctx["text"])
 
-        if sources:
-            st.caption("Sources")
-            for s in sources:
-                st.write(f"- {s}")
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer,
+                "sources": sources,
+                "contexts": contexts,
+                "standalone_query": standalone_query,
+                "raw_question": prompt,
+            }
+        )
