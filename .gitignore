@@ -1,0 +1,40 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and package/build output
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Local app and model caches
+.streamlit/secrets.toml
+.cache/
+cache/
+model_cache/
+
+# User-provided PDFs and local vector database data
+uploads/
+qdrant_storage/
+
+# Logs and OS/editor artifacts
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
